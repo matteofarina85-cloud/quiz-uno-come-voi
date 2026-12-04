@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Che Anno è Stato il Tuo? | Uno Come Voi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1623;
+    --card: #1a2236;
+    --card2: #1e2a40;
+    --accent: #4f8ef7;
+    --accent2: #7bb3ff;
+    --accent-glow: rgba(79,142,247,0.18);
+    --text: #e8eef8;
+    --text-muted: #8da0be;
+    --border: rgba(79,142,247,0.18);
+    --success: #4fd1a0;
+    --danger: #f76f6f;
+    --bar-bg: rgba(79,142,247,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 60px;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(79,142,247,0.07) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 80%, rgba(123,179,255,0.05) 0%, transparent 60%);
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    margin-top: 16px;
+  }
+
+  .brand {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+    opacity: 0.9;
+  }
+
+  .caffè-number {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 7vw, 46px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* QUIZ CARD */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.35), 0 0 0 1px rgba(79,142,247,0.06);
+  }
+
+  /* PROGRESS */
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .q-counter {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    height: 4px;
+    background: var(--bar-bg);
+    border-radius: 99px;
+    margin: 0 14px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  .q-score {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* QUESTION */
+  .question-block {
+    animation: fadeUp 0.35s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .q-scenario-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(16px, 4vw, 19px);
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--text);
+    margin-bottom: 26px;
+  }
+
+  /* OPTIONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.08);
+    transform: translateX(3px);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.13);
+    box-shadow: 0 0 0 3px rgba(79,142,247,0.1);
+  }
+
+  .option-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bar-bg);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+  }
+
+  .option-btn.selected .option-letter {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .option-text { flex: 1; }
+
+  /* NEXT BUTTON */
+  .next-btn {
+    margin-top: 24px;
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 15px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: none;
+    box-shadow: 0 4px 20px rgba(79,142,247,0.3);
+  }
+
+  .next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(79,142,247,0.45);
+  }
+
+  .next-btn.visible { display: block; }
+
+  /* RESULT */
+  .result-block {
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .result-block.visible { display: block; }
+
+  .result-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(79,142,247,0.12);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 6px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 18px;
+  }
+
+  .result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 6vw, 32px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .result-score-line {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .result-score-line strong {
+    color: var(--accent);
+  }
+
+  .result-desc {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    border-left: 3px solid var(--accent);
+    padding-left: 16px;
+  }
+
+  .result-action {
+    background: rgba(79,142,247,0.07);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  .result-action strong {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .retry-btn {
+    width: 100%;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .retry-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 32px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    opacity: 0.6;
+  }
+
+  .footer a {
+    color: var(--accent);
+    text-decoration: none;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">☕ Uno Come Voi</div>
+  <div class="caffè-number">· Il test del Caffè #35 ·</div>
+  <h1>Che anno<br><span>è stato il tuo?</span></h1>
+  <p class="subtitle">5 domande per guardare il tuo 2026. Non per giudicarlo: per scoprire cosa ti ha lasciato. 🎄</p>
+</div>
+
+<div class="quiz-card" id="quizCard">
+
+  <!-- PROGRESS -->
+  <div class="progress-row">
+    <span class="q-counter" id="qCounter">Domanda 1 di 5</span>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+    <span class="q-score" id="scoreDisplay">0 pt</span>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="question-block" id="questionBlock">
+    <div class="q-num" id="qNum">01 —</div>
+    <div class="q-scenario-label">Scenario</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsContainer"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Prossima domanda →</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-block" id="resultBlock">
+    <div class="result-badge">🎯 Il tuo profilo</div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-score-line" id="resultScoreLine"></div>
+    <div class="result-desc" id="resultDesc"></div>
+    <div class="result-action" id="resultAction"></div>
+    <button class="retry-btn" onclick="restartQuiz()">↩ Rifai il test</button>
+  </div>
+
+</div>
+
+<div class="footer">
+  Con Affetto — Teo ☕ &nbsp;·&nbsp; <a href="https://uno-come-voi.com" target="_blank">uno-come-voi.com</a>
+</div>
+
+<script>
+const questions = [
+  { num: "01", scenario: "Scenario", text: "Ripensi al tuo 2026. Qual è la prima cosa che ti viene in mente?", options: [
+      { letter: "A", text: "Una cosa andata storta. È sempre quella che torna su per prima.", points: 1 },
+      { letter: "B", text: "Niente di preciso: è volato via e non so nemmeno come.", points: 0 },
+      { letter: "C", text: "Una persona o un momento che mi ha cambiato qualcosa dentro.", points: 4 },
+      { letter: "D", text: "Un traguardo, piccolo o grande, che ho raggiunto.", points: 3 } ] },
+  { num: "02", scenario: "Scenario", text: "Pensa a un errore che hai fatto quest'anno. Oggi come lo guardi?", options: [
+      { letter: "A", text: "Ci penso ancora e mi rimprovero.", points: 0 },
+      { letter: "B", text: "Preferisco non pensarci proprio.", points: 1 },
+      { letter: "C", text: "Mi brucia ancora, ma qualcosa mi ha insegnato.", points: 2 },
+      { letter: "D", text: "Lo ringrazio: senza quell'errore non sarei qui.", points: 4 } ] },
+  { num: "03", scenario: "Scenario", text: "Quante volte, quest'anno, hai detto \"lo faccio dopo\" a una cosa importante per te?", options: [
+      { letter: "A", text: "Quasi sempre. Il \"dopo\" non è mai arrivato.", points: 0 },
+      { letter: "B", text: "Spesso, ma almeno una cosa alla fine l'ho fatta.", points: 2 },
+      { letter: "C", text: "Ogni tanto, ma le cose che contavano le ho fatte.", points: 3 },
+      { letter: "D", text: "Raramente: quest'anno ho smesso di aspettare il momento giusto.", points: 4 } ] },
+  { num: "04", scenario: "Scenario", text: "C'è una persona che ti ha cambiato l'anno?", options: [
+      { letter: "A", text: "Sì, e gliel'ho anche detto.", points: 4 },
+      { letter: "B", text: "Sì, ma non gliel'ho mai detto.", points: 3 },
+      { letter: "C", text: "Forse… non ci avevo mai pensato.", points: 1 },
+      { letter: "D", text: "No, quest'anno mi sono sentito/a abbastanza solo/a.", points: 0 } ] },
+  { num: "05", scenario: "Scenario", text: "Pensi al 2027. Cosa senti?", options: [
+      { letter: "A", text: "Stanchezza: spero solo che sia meno pesante.", points: 0 },
+      { letter: "B", text: "Ansia: ho tante cose da recuperare.", points: 1 },
+      { letter: "C", text: "Curiosità: voglio vedere dove mi porta quello che ho iniziato.", points: 4 },
+      { letter: "D", text: "Voglia di cambiare qualcosa, anche se non so ancora cosa.", points: 2 } ] }
+];
+
+const results = [
+  { min: 0, max: 4, title: "L'Anno in Apnea",
+    desc: "Quest'anno l'hai attraversato trattenendo il respiro: un giorno dopo l'altro, senza tempo per fermarti a guardare. Sei arrivato/a fino a qui, e già questo vale tanto. Ma forse ti sei perso/a per strada le cose belle, perché eri troppo occupato/a a resistere. Non è colpa tua: a volte un anno è solo da superare.",
+    action: "⚡ La tua azione questa settimana: Prima di Capodanno scrivi tre cose belle di quest'anno, anche piccolissime. Un caffè, una telefonata, una giornata di sole. Ti accorgerai che c'erano." },
+  { min: 5, max: 8, title: "Il Bilancio in Rosso",
+    desc: "Quando guardi il tuo anno vedi soprattutto quello che è mancato: le cose non fatte, gli errori, le occasioni perse. È il vizio del nostro cervello, che ricorda il peggio e dimentica il resto. Ma un bilancio fatto solo di uscite non è un bilancio: è un processo. E tu meriti un giudice più gentile.",
+    action: "⚡ La tua azione questa settimana: Per ogni cosa che non è andata, scrivi accanto una cosa che ti ha insegnato. Vedrai la colonna delle entrate riempirsi." },
+  { min: 9, max: 12, title: "L'Anno di Passaggio",
+    desc: "Il tuo 2026 è stato un ponte. Non è ancora arrivato quello che speri, ma qualcosa si è mosso: un pensiero nuovo, una decisione, una persona. Da fuori forse non si vede, ma dentro di te sta cambiando qualcosa. E i cambiamenti veri fanno sempre poco rumore.",
+    action: "⚡ La tua azione questa settimana: Scegli una sola cosa che hai iniziato quest'anno e decidi il prossimo piccolo passo per portarla nel 2027." },
+  { min: 13, max: 16, title: "Il Raccolto",
+    desc: "Quest'anno hai seminato, e qualcosa è cresciuto davvero. Hai fatto cose che contavano, hai imparato dai tuoi errori e hai avuto accanto persone che ti hanno aiutato. Non tutto è andato come volevi, ma hai la lucidità di vedere quanta strada hai fatto. Goditela, te la sei guadagnata.",
+    action: "⚡ La tua azione questa settimana: Ringrazia una persona che ha fatto parte del tuo raccolto. Un messaggio, una telefonata: oggi, non \"dopo\"." },
+  { min: 17, max: 20, title: "L'Anno che Ti Ha Cambiato",
+    desc: "Il 2026 non è stato solo un anno: è stato una svolta. Hai smesso di aspettare il momento giusto, hai guardato i tuoi errori senza paura e hai detto grazie alle persone giuste. Comunque sia andato fuori, dentro di te sei diverso/a da come eri a gennaio. Ed è il regalo più bello che potevi farti.",
+    action: "⚡ La tua azione questa settimana: Raccontalo! Rispondi al Caffè o scrivi nella community Uno come Voi cosa ti ha cambiato quest'anno. La tua storia potrebbe essere la spinta che serve a qualcun altro." }
+];
+
+let currentQ = 0;
+let totalScore = 0;
+let selectedPoints = null;
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('qCounter').textContent = `Domanda ${currentQ + 1} di ${questions.length}`;
+  document.getElementById('qNum').textContent = q.num + ' —';
+  document.getElementById('qText').textContent = q.text;
+  document.getElementById('progressBar').style.width = `${(currentQ / questions.length) * 100}%`;
+  document.getElementById('scoreDisplay').textContent = totalScore + ' pt';
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${opt.letter}</span><span class="option-text">${opt.text}</span>`;
+    btn.onclick = () => selectOption(i, opt.points, btn);
+    container.appendChild(btn);
+  });
+
+  selectedPoints = null;
+  const nb = document.getElementById('nextBtn');
+  nb.classList.remove('visible');
+  nb.textContent = currentQ < questions.length - 1 ? 'Prossima domanda →' : 'Scopri il tuo profilo →';
+
+  const qb = document.getElementById('questionBlock');
+  qb.style.animation = 'none';
+  qb.offsetHeight;
+  qb.style.animation = 'fadeUp 0.35s ease both';
+}
+
+function selectOption(index, points, btn) {
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedPoints = points;
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function nextQuestion() {
+  if (selectedPoints === null) return;
+  totalScore += selectedPoints;
+
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('questionBlock').style.display = 'none';
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('qCounter').textContent = `Completato!`;
+  document.getElementById('scoreDisplay').textContent = totalScore + ' pt';
+
+  const result = results.find(r => totalScore >= r.min && totalScore <= r.max) || results[results.length - 1];
+
+  document.getElementById('resultTitle').textContent = result.title;
+  document.getElementById('resultScoreLine').innerHTML = `Hai totalizzato <strong>${totalScore} punti</strong> su 20`;
+  document.getElementById('resultDesc').textContent = result.desc;
+  document.getElementById('resultAction').innerHTML = `<strong>⚡ La tua azione questa settimana</strong>${result.action.replace('⚡ La tua azione questa settimana: ', '')}`;
+
+  const rb = document.getElementById('resultBlock');
+  rb.classList.add('visible');
+}
+
+function restartQuiz() {
+  currentQ = 0;
+  totalScore = 0;
+  selectedPoints = null;
+  document.getElementById('questionBlock').style.display = 'block';
+  document.getElementById('resultBlock').classList.remove('visible');
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
